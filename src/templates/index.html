@@ -1,0 +1,838 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>智能搜索引擎</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background-color: #f8f9fa;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      header {
+        text-align: center;
+        padding: 40px 0 30px;
+        border-bottom: 1px solid #eaeaea;
+        margin-bottom: 30px;
+      }
+
+      .logo {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1a73e8;
+        margin-bottom: 10px;
+      }
+
+      .tagline {
+        font-size: 1.1rem;
+        color: #5f6368;
+        margin-bottom: 25px;
+      }
+
+      .search-box {
+        max-width: 600px;
+        margin: 0 auto 30px;
+        position: relative;
+      }
+
+      .search-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .search-input-container {
+        flex: 1;
+        position: relative;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 15px 45px 15px 20px;
+        font-size: 1.1rem;
+        border: 2px solid #dfe1e5;
+        border-radius: 24px;
+        outline: none;
+        transition: all 0.3s;
+      }
+
+      .search-input:focus {
+        border-color: #1a73e8;
+        box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+      }
+
+      .clear-button {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #999;
+        font-size: 1.2rem;
+        cursor: pointer;
+        display: none;
+      }
+
+      .clear-button:hover {
+        color: #666;
+      }
+
+      .search-button {
+        padding: 0 30px;
+        background-color: #1a73e8;
+        color: white;
+        border: none;
+        border-radius: 24px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        white-space: nowrap;
+      }
+
+      .search-button:hover {
+        background-color: #0d62d9;
+      }
+
+      .actions-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .back-button {
+        padding: 8px 20px;
+        background-color: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 20px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .back-button:hover {
+        background-color: #5a6268;
+        transform: translateY(-1px);
+      }
+
+      .tags-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .tags-container {
+        flex: 1;
+        min-width: 300px;
+      }
+
+      .tags-title {
+        font-size: 0.95rem;
+        color: #5f6368;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .tags-title i {
+        font-size: 1.1rem;
+      }
+
+      .tags-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tag {
+        padding: 6px 12px;
+        background: #e8f0fe;
+        color: #1a73e8;
+        border-radius: 16px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+        border: 1px solid transparent;
+      }
+
+      .tag:hover {
+        background: #d2e3fc;
+        transform: translateY(-1px);
+        border-color: #1a73e8;
+      }
+
+      .tag.history-tag {
+        background: #e2e3e5;
+        color: #495057;
+      }
+
+      .tag.history-tag:hover {
+        background: #d6d8db;
+        border-color: #495057;
+      }
+
+      .clear-history {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .clear-history:hover {
+        background: #f1b0b7;
+      }
+
+      .results-container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .stats {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+      }
+
+      .stat-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .stat-label {
+        color: #5f6368;
+        font-size: 0.9rem;
+      }
+
+      .stat-value {
+        font-weight: 600;
+        color: #1a73e8;
+      }
+
+      .results-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .result-item {
+        background: white;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .result-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+
+      .result-rank {
+        display: inline-block;
+        background: #1a73e8;
+        color: white;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 28px;
+        font-weight: 600;
+        margin-right: 10px;
+      }
+
+      .result-title {
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: #1a0dab;
+        text-decoration: none;
+        flex: 1;
+      }
+
+      .result-title:hover {
+        text-decoration: underline;
+      }
+
+      .similarity-badge {
+        background: #e8f0fe;
+        color: #1a73e8;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .result-meta {
+        color: #5f6368;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .result-content {
+        margin-bottom: 15px;
+        line-height: 1.7;
+        color: #3c4043;
+      }
+
+      .keywords {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 15px;
+      }
+
+      .keyword {
+        background: #f1f3f4;
+        color: #3c4043;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+      }
+
+      .error-message {
+        background: #fce8e6;
+        color: #c5221f;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        margin: 30px 0;
+      }
+
+      .no-results {
+        background: #f1f3f4;
+        padding: 30px;
+        border-radius: 8px;
+        text-align: center;
+        margin: 30px 0;
+      }
+
+      .no-results h3 {
+        color: #5f6368;
+        margin-bottom: 10px;
+      }
+
+      .no-results ul {
+        text-align: left;
+        max-width: 400px;
+        margin: 15px auto;
+        color: #5f6368;
+      }
+
+      .no-results li {
+        margin-bottom: 8px;
+      }
+
+      footer {
+        text-align: center;
+        padding: 30px 0;
+        margin-top: 50px;
+        color: #5f6368;
+        font-size: 0.9rem;
+        border-top: 1px solid #eaeaea;
+      }
+
+      .footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 10px;
+      }
+
+      .footer-link {
+        color: #1a73e8;
+        text-decoration: none;
+      }
+
+      .footer-link:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 15px;
+        }
+
+        .search-form {
+          flex-direction: column;
+        }
+
+        .search-button {
+          width: 100%;
+          padding: 15px;
+        }
+
+        .actions-bar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .back-button {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .result-header {
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .similarity-badge {
+          align-self: flex-start;
+        }
+
+        .footer-links {
+          flex-direction: column;
+          gap: 10px;
+        }
+      }
+      .engine-info {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin: 15px 0;
+      }
+
+      .engine-badge {
+        background: #d4edda;
+        color: #155724;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .engine-badge i {
+        font-size: 1.1rem;
+      }
+
+      @media (min-width: 768px) {
+        .engine-info {
+          flex-direction: row;
+          justify-content: center;
+          gap: 20px;
+        }
+      }
+    </style>
+    <!-- 添加Font Awesome图标 -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="logo">🔍 智能搜索引擎</div>
+        <div class="engine-info">
+          <div class="engine-badge">
+            <i class="fas fa-key"></i> 当前引擎: TF-IDF (关键词搜索)
+          </div>
+        </div>
+        <div class="tagline">基于TF-IDF的智能搜索系统</div>
+      </header>
+
+      <main>
+        <!-- 搜索框 -->
+        <div class="search-box">
+          <form class="search-form" action="/search" method="GET">
+            <div class="search-input-container">
+              <input
+                type="text"
+                name="q"
+                class="search-input"
+                placeholder="请输入搜索词..."
+                value="{{ query or '' }}"
+                autocomplete="off"
+                autofocus
+                id="search-input"
+              />
+              <button type="button" class="clear-button" id="clear-button">
+                ×
+              </button>
+            </div>
+            <button type="submit" class="search-button">
+              <i class="fas fa-search"></i> 搜索
+            </button>
+          </form>
+        </div>
+
+        <!-- 操作栏（返回按钮） -->
+        {% if query %}
+        <div class="actions-bar">
+          <a href="/" class="back-button">
+            <i class="fas fa-arrow-left"></i> 返回首页
+          </a>
+        </div>
+        {% endif %}
+
+        <!-- 标签区域（热门搜索和历史记录） -->
+        <div class="tags-section">
+          <!-- 热门搜索 -->
+          <div class="tags-container">
+            <div class="tags-title"><i class="fas fa-fire"></i> 热门搜索：</div>
+            <div class="tags-grid" id="popular-tags">
+              {% for search in popular_searches %}
+              <a href="/search?q={{ search }}" class="tag popular-tag">
+                {{ search }}
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- 历史记录 -->
+          <div class="tags-container">
+            <div class="tags-title">
+              <i class="fas fa-history"></i> 搜索历史： {% if search_history and
+              search_history|length > 0 %}
+              <button
+                type="button"
+                class="tag clear-history"
+                onclick="clearSearchHistory()"
+              >
+                清空
+              </button>
+              {% endif %}
+            </div>
+            <div class="tags-grid" id="history-tags">
+              {% if search_history %} {% for item in search_history %}
+              <a href="/search?q={{ item.query }}" class="tag history-tag">
+                {{ item.query }}
+                <span class="history-count">({{ item.count }})</span>
+              </a>
+              {% endfor %} {% else %}
+              <span style="color: #6c757d; font-size: 0.9rem"
+                >暂无搜索记录</span
+              >
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- 错误信息 -->
+        {% if error %}
+        <div class="error-message"><strong>错误：</strong> {{ error }}</div>
+        {% endif %}
+
+        <!-- 搜索结果 -->
+        {% if results is defined %}
+        <div class="results-container">
+          <!-- 统计信息 -->
+          {% if stats %}
+          <div class="stats">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-label">查询词：</span>
+                <span class="stat-value">{{ stats.query }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">搜索结果：</span>
+                <span class="stat-value">{{ stats.total_results }} 个</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">搜索耗时：</span>
+                <span class="stat-value">{{ stats.search_time }} 毫秒</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">总文档数：</span>
+                <span class="stat-value">{{ stats.total_documents }} 个</span>
+              </div>
+              {% if stats.avg_similarity %}
+              <div class="stat-item">
+                <span class="stat-label">平均相似度：</span>
+                <span class="stat-value">{{ stats.avg_similarity }}</span>
+              </div>
+              {% endif %} {% if stats.search_strategy %}
+              <div class="stat-item">
+                <span class="stat-label">搜索策略：</span>
+                <span class="stat-value">{{ stats.search_strategy }}</span>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- 结果列表 -->
+          {% if results %}
+          <div class="results-list">
+            {% for result in results %}
+            <div class="result-item">
+              <div class="result-header">
+                <div style="display: flex; align-items: center">
+                  <span class="result-rank">{{ result.rank }}</span>
+                  {% if result.url %}
+                  <a
+                    href="{{ result.url }}"
+                    target="_blank"
+                    class="result-title"
+                    >{{ result.title }}</a
+                  >
+                  {% else %}
+                  <span class="result-title">{{ result.title }}</span>
+                  {% endif %}
+                </div>
+                <span class="similarity-badge"
+                  >相似度: {{ result.similarity }}</span
+                >
+              </div>
+
+              <div class="result-meta">
+                {% if result.time %}
+                <span><i class="far fa-calendar"></i> {{ result.time }}</span>
+                {% endif %}
+                <span
+                  ><i class="far fa-file-alt"></i> 文档ID: {{ result.doc_id
+                  }}</span
+                >
+                <span
+                  ><i class="far fa-list-alt"></i> 句子ID: {{ result.sentence_id
+                  }}</span
+                >
+              </div>
+
+              <div class="result-content">{{ result.content }}</div>
+
+              {% if result.matched_keywords %}
+              <div class="keywords">
+                <strong><i class="fas fa-key"></i> 匹配关键词：</strong>
+                {% for keyword in result.matched_keywords %}
+                <span class="keyword">{{ keyword }}</span>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="no-results">
+            <h3>没有找到与 "{{ query }}" 相关的结果</h3>
+            <p>建议：</p>
+            <ul>
+              <li>检查拼写是否正确</li>
+              <li>尝试使用其他关键词</li>
+              <li>减少查询词数量</li>
+              <li>尝试更通用的搜索词</li>
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </main>
+
+      <footer>
+        <p>智能搜索引擎 | 基于 Flask 与 TF-IDF 构建</p>
+        {% if stats %}
+        <p style="margin-top: 15px; font-size: 0.8rem; color: #9aa0a6">
+          <i class="fas fa-database"></i> 文档总数: {{ stats.total_documents }}
+          | <i class="fas fa-clock"></i> 搜索耗时: {{ stats.search_time }}ms |
+          <i class="fas fa-search"></i> 本次搜索: {{ stats.query }}
+        </p>
+        {% endif %}
+      </footer>
+    </div>
+
+    <script>
+      // 搜索历史管理
+      const HISTORY_KEY = "search_history";
+      const MAX_HISTORY = 20;
+
+      // 获取搜索历史
+      function getSearchHistory() {
+        const history = localStorage.getItem(HISTORY_KEY);
+        return history ? JSON.parse(history) : [];
+      }
+
+      // 保存搜索历史
+      function saveSearchHistory(query) {
+        let history = getSearchHistory();
+
+        // 检查是否已存在
+        const existingIndex = history.findIndex((item) => item.query === query);
+
+        if (existingIndex > -1) {
+          // 更新计数和时间
+          history[existingIndex].count += 1;
+          history[existingIndex].last_searched = new Date().toISOString();
+          // 移动到最前面
+          const [existingItem] = history.splice(existingIndex, 1);
+          history.unshift(existingItem);
+        } else {
+          // 添加新的搜索记录
+          history.unshift({
+            query: query,
+            count: 1,
+            first_searched: new Date().toISOString(),
+            last_searched: new Date().toISOString(),
+          });
+
+          // 限制历史记录数量
+          if (history.length > MAX_HISTORY) {
+            history = history.slice(0, MAX_HISTORY);
+          }
+        }
+
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        updateHistoryDisplay();
+      }
+
+      // 清空搜索历史
+      function clearSearchHistory() {
+        if (confirm("确定要清空所有搜索历史吗？")) {
+          localStorage.removeItem(HISTORY_KEY);
+          updateHistoryDisplay();
+          location.reload();
+        }
+      }
+
+      // 更新历史记录显示
+      function updateHistoryDisplay() {
+        const history = getSearchHistory();
+        const historyTags = document.getElementById("history-tags");
+
+        if (!historyTags) return;
+
+        if (history.length > 0) {
+          let html = "";
+          history.forEach((item) => {
+            html += `
+              <a href="/search?q=${encodeURIComponent(
+                item.query
+              )}" class="tag history-tag">
+                ${item.query}
+                <span class="history-count">(${item.count})</span>
+              </a>
+            `;
+          });
+          historyTags.innerHTML = html;
+        } else {
+          historyTags.innerHTML =
+            '<span style="color: #6c757d; font-size: 0.9rem;">暂无搜索记录</span>';
+        }
+      }
+
+      // 页面加载时初始化
+      document.addEventListener("DOMContentLoaded", function () {
+        setupClearButton();
+        setupPopularTags();
+        updateHistoryDisplay();
+
+        // 如果有当前查询词，保存到历史记录
+        const currentQuery = "{{ query or '' }}";
+        if (currentQuery && currentQuery.trim()) {
+          saveSearchHistory(currentQuery.trim());
+        }
+
+        // 搜索框回车提交
+        const searchInput = document.getElementById("search-input");
+        if (searchInput) {
+          searchInput.addEventListener("keypress", function (e) {
+            if (e.key === "Enter") {
+              document.querySelector(".search-form").submit();
+            }
+          });
+        }
+      });
+
+      // 清空搜索框
+      function setupClearButton() {
+        const searchInput = document.getElementById("search-input");
+        const clearButton = document.getElementById("clear-button");
+
+        if (!searchInput || !clearButton) return;
+
+        function updateClearButton() {
+          clearButton.style.display = searchInput.value.trim()
+            ? "block"
+            : "none";
+        }
+
+        searchInput.addEventListener("input", updateClearButton);
+        searchInput.addEventListener("change", updateClearButton);
+
+        clearButton.addEventListener("click", function () {
+          searchInput.value = "";
+          searchInput.focus();
+          updateClearButton();
+        });
+
+        // 初始状态
+        updateClearButton();
+      }
+
+      // 热门搜索标签点击
+      function setupPopularTags() {
+        document.querySelectorAll(".popular-tag").forEach((tag) => {
+          tag.addEventListener("click", function (e) {
+            e.preventDefault();
+            const query = this.textContent.trim();
+            document.getElementById("search-input").value = query;
+            document.querySelector(".search-form").submit();
+          });
+        });
+      }
+
+      // 如果没有搜索框内容，清空URL中的查询参数
+      window.addEventListener("load", function () {
+        const searchInput = document.getElementById("search-input");
+        if (searchInput && !searchInput.value.trim()) {
+          // 可以在这里添加其他初始化逻辑
+        }
+      });
+    </script>
+  </body>
+</html>
